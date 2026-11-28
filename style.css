@@ -109,3 +109,41 @@ select{color:var(--ink)}
 .message{border-color:var(--navy);color:var(--white)}
 .message.error{border-color:var(--error)}
 button:focus-visible,select:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+
+/* DBU V1.2 — visual identity from the approved avatar SVG. */
+:root{--navy:#214A6A;--blue:#1877A9;--wave-light:#75ADCB;--yellow:#FEF400;--white:#F3F8F1;--bg:#fff;--panel:#F3F8F1;--field:#fff;--line:#D2E0E8;--ink:#214A6A;--muted:#214A6A;--gray:#214A6A}
+.app{padding:0 16px 24px;scrollbar-color:var(--wave-light) var(--bg)}
+.head{position:relative;isolation:isolate;margin:0 -16px;padding:24px 16px 18px;background:#fff}
+.head::before{content:"";position:absolute;inset:0 0 auto;height:159px;z-index:-1;background:var(--navy);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 54' preserveAspectRatio='none'%3E%3Cpath fill='%231877A9' d='M-2 56H172V3.14C87.45-8.92 74.83 38.8-2 2.17V56Z'/%3E%3Cpath fill='%2375ADCB' d='M-2 56H172V4.39C92.06-6.17 73.44 40.25-2 13.81V56Z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:100% 43px;background-position:bottom}
+.eyebrow{color:var(--white);letter-spacing:1.4px;font-size:10px}
+h1{color:var(--white);font-size:25px;line-height:1.03;margin:8px 0 9px;font-weight:800;letter-spacing:-.8px}
+h1 span{color:inherit}
+h1::after{content:"";display:block;width:36px;height:3px;border-radius:2px;background:var(--yellow);margin-top:10px}
+.head p{color:var(--white);font-size:11px;line-height:1.4}
+.selection{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;box-shadow:0 2px 9px #214a6a0d}
+.selection b,.api-usage b,.field-label output{color:var(--navy)}
+.api-usage{background:var(--panel);border-radius:8px}
+.selection-check,.tool-button{background:#fff;color:var(--navy);border-color:var(--line);border-radius:6px}
+.selection-check:hover,.tool-button:hover{background:var(--panel);border-color:var(--blue);color:var(--navy)}
+.section{padding:19px 0;border-color:var(--line)}
+.section-title .number{background:var(--navy);color:var(--yellow);border-radius:5px}
+h2{color:var(--navy);font-size:15px;font-weight:800}
+.hint{color:var(--muted)}
+.button.primary{background:var(--yellow);color:var(--navy);border-radius:6px}
+.button.primary:hover,.award button:not(.remove):hover{background:#f1e700}
+.level-button{background:var(--navy);border-color:var(--navy);color:var(--white);border-radius:6px}
+.level-button:hover,.level-button:focus-visible{background:var(--yellow);border-color:var(--navy);color:var(--navy)}
+.level-reset{background:#fff;color:var(--navy);border-color:var(--blue)}
+.button.outline,.award-tools .award-reset{color:var(--navy);border-color:var(--blue);border-radius:6px;background:#fff}
+.button.outline:hover,.award-tools .award-reset:hover{background:var(--panel);color:var(--navy);border-color:var(--navy)}
+.award-module{border-color:var(--line)}
+.award-module-title{color:var(--navy);font-weight:800}
+.award{background:#fff;border-color:var(--line);border-radius:8px;color:var(--navy)}
+.award button{background:var(--yellow);color:var(--navy);border-radius:5px}
+.award button.remove{background:var(--panel);border-color:var(--line);color:var(--navy)}
+.busy{background:#214a6af0;color:var(--white)}
+.spinner{border-color:var(--wave-light);border-top-color:var(--yellow)}
+.message{background:var(--navy);border-color:var(--wave-light);color:var(--white)}
+.message.error{background:#111827;border-color:var(--error)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.footer{color:var(--navy)}
