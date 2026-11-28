@@ -1,0 +1,10 @@
+{
+  "name": "dbu-miro-card-manager",
+  "private": true,
+  "version": "1.0.0-dbu.2",
+  "type": "module",
+  "scripts": {
+    "test": "node --test card-manager.test.mjs panel-startup.test.mjs tests/*.test.mjs",
+    "test:workshop": "node --test tests/current-behavior.test.mjs"
+  }
+}
