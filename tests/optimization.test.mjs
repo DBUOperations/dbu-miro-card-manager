@@ -49,7 +49,7 @@ test('15 at Level 3 + 3 at Level 2 + 2 at Level 1: only seven colors and five me
 
 for(const [name,action] of [
   ['adding an existing award',m=>m.changeAward(AWARDS[0].id)],
-  ['removing an absent award',m=>m.changeAward(AWARDS[5].id,true)],
+  ['removing an absent award',m=>m.changeAward(AWARDS[4].id,true)],
   ['arranging already aligned awards',m=>m.rearrangeSelectedAwards()],
   ['preparing healthy cards',m=>m.initializeSelected(6)],
 ])test(`20 cards: ${name} makes zero mutations`,async()=>{
@@ -265,11 +265,11 @@ test('idle manager has no calls; selection/moves/guests do not invoke any manage
   assert.equal(trace.events.length,0);assert.equal(manager.getUsage().sessionTotal,0);
 });
 
-test('Grid API, UI handler and button removed; all thirteen award assets remain',()=>{
+test('Grid API, UI handler and button removed; all active award assets exist',()=>{
   const manager=makeManager(instrumentBoard().board);
   assert.equal(manager.arrangeSelectedGrid,undefined);
   for(const file of ['core.js','panel.js','panel.html'])assert.doesNotMatch(readFileSync(new URL(`../${file}`,import.meta.url),'utf8'),/arrangeSelectedGrid|grid-cards|Grid anordnen/);
-  assert.equal(AWARDS.length,21);
+  assert.equal(AWARDS.length,5);
   for(const award of AWARDS)assert.ok(readFileSync(new URL(`../assets/awards/${award.file}`,import.meta.url)).length>0);
 });
 

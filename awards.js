@@ -1,8 +1,16 @@
-// Module-specific awards: every PDF entry stays distinct even when the name
-// or artwork is reused. IDs are immutable so awards from different modules
-// can coexist on a single avatar. PDF art is stored as transparent PNG.
+// Current workshop awards. READY PLAYER retains its existing ID; day awards
+// use day-specific IDs so future days can reuse labels independently.
 export const AWARDS = [
-  {id:'ready-player', name:'READY PLAYER', module:'board', file:'ready-player.png'},
+  {id:'ready-player', name:'READY PLAYER', module:'board', file:'ready-player-launch-v2.png'},
+  {id:'tag-1-impuls', name:'IMPULS', module:'tag-1', file:'tag-1-impuls.png'},
+  {id:'tag-1-ki-entdeckerin', name:'KI-ENTDECKER:IN', module:'tag-1', file:'tag-1-ki-entdeckerin.png'},
+  {id:'tag-1-prompt', name:'PROMPT', module:'tag-1', file:'tag-1-prompt.png'},
+  {id:'tag-1-feedback-profi', name:'FEEDBACK-PROFI', module:'tag-1', file:'tag-1-feedback-profi.png'},
+];
+
+// Hidden legacy catalogue: only for recognizing/repairing already-awarded
+// Miro cards. Old awards cannot be assigned from the new panel.
+const LEGACY_AWARDS = [
   {id:'m02-impulsgeber', name:'IMPULSGEBER:IN', module:'02', file:'impulsgeber.png'},
   {id:'m02-quest-builder', name:'QUEST-BUILDER', module:'02', file:'quest-builder.png'},
   {id:'m02-playtester', name:'PLAYTESTER', module:'02', file:'playtester.png'},
@@ -24,9 +32,7 @@ export const AWARDS = [
   {id:'m06-blickwechsel', name:'BLICKWECHSEL', module:'06', file:'blickwechsel.png'},
   {id:'m06-fund-des-tages', name:'FUND DES TAGES', module:'06', file:'fund-des-tages.png'},
 ];
-
-// Only the current DBU award catalogue is needed by this separate app.
-export const ALL_AWARDS=AWARDS;
+export const ALL_AWARDS = [...AWARDS, ...LEGACY_AWARDS];
 export function awardAssetUrl(award) {
   return new URL(`./assets/awards/${award.file}`, import.meta.url).href;
 }

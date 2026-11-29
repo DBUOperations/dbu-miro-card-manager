@@ -235,16 +235,16 @@ test('20 selected avatars: level badges, grouping, manual levels, awards, and re
   assert.equal((await images[0].getMetadata('dbu_cm_card_v1')).level,5);
 
   board.select(images.slice(0,2).map(x=>board.items.get(x.groupId)));
-  assert.equal(AWARDS.length,21);
-  assert.equal((await manager.changeAward('m02-quest-builder')).changed,2);
-  assert.equal((await manager.changeAward('m02-quest-builder')).changed,0);
+  assert.equal(AWARDS.length,5);
+  assert.equal((await manager.changeAward('tag-1-prompt')).changed,2);
+  assert.equal((await manager.changeAward('tag-1-prompt')).changed,0);
   for(const image of images.slice(0,2)){
     const m=await image.getMetadata('dbu_cm_card_v1');
     assert.equal(m.awards.length,1);
     const currentImage=await board.getById(image.id);
     assert.equal((await board.getById(m.awards[0].itemId)).groupId,currentImage.groupId);
   }
-  assert.equal((await manager.changeAward('m02-quest-builder',true)).changed,2);
+  assert.equal((await manager.changeAward('tag-1-prompt',true)).changed,2);
   assert.equal((await manager.initializeSelected(8)).updated,0);
   assert.equal((await images[0].getMetadata('dbu_cm_card_v1')).badgeIds.length,10);
   assert.equal((await board.get({type:'group'})).length,20);
@@ -580,7 +580,7 @@ test('adding an award succeeds even if existing award would reject an SDK sync',
   assert.equal(existing.failNextSync,true);
 });
 
-test('13 award choices remain, but each card is limited to four without moving existing icons',async()=>{
+test('5 award choices remain, but each card is limited to four without moving existing icons',async()=>{
   const board=new MockBoard(),manager=makeManager(board);
   const image=board.add('image',{width:170,height:295,x:100,y:150});
   board.select([image]);
@@ -588,7 +588,7 @@ test('13 award choices remain, but each card is limited to four without moving e
   for(const award of AWARDS)await manager.changeAward(award.id);
   const meta=await image.getMetadata('dbu_cm_card_v1');
   const icons=await Promise.all(meta.awards.map(a=>board.getById(a.itemId)));
-  assert.equal(AWARDS.length,21);
+  assert.equal(AWARDS.length,5);
   assert.equal(meta.awards.length,4);
   assert.equal((await board.get({type:'group'})).length,1);
   assert.ok(icons.every(item=>item.groupId===(board.items.get(image.id)).groupId));
@@ -646,7 +646,7 @@ test('Full Reset leaves only the original SVG avatars and clears all Manager met
   for(const id of oldAwards)await assert.rejects(()=>board.getById(id),/not found/);
   const untouched=await images[2].getMetadata('dbu_cm_card_v1');
   assert.equal(untouched.count,10);
-  assert.equal(manager.version,'1.0.0-dbu.2');
+  assert.equal(manager.version,'1.0.0-dbu.3');
 });
 
 test('Full Reset refuses a group with unrelated objects before mutating anything',async()=>{

@@ -1,4 +1,5 @@
 import {MockBoard} from './mock-sdk.mjs';
+import {AWARDS} from '../awards.js';
 
 // Independent observer at the app/SDK boundary. Calls made by mock internals
 // (e.g. ungroup reading its own members) are deliberately not double-counted.
@@ -75,7 +76,7 @@ export async function prepared(makeManager,{count=20,level=3,awards=0}={}) {
   selectImages(trace.raw,images);
   await manager.initializeSelected(10);
   if(level)await manager.setSelectedLevel(level);
-  const slugs=['m03-spurensucher','m03-faktencheck','m03-egg-designer','m02-quest-builder'];
+  const slugs=AWARDS.map(a=>a.id);
   for(let i=0;i<awards;i++)await manager.changeAward(slugs[i]);
   selectImages(trace.raw,images);
   trace.clear();

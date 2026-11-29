@@ -1,8 +1,4 @@
-# Verification — clean DBU release
+# V1.3 — Tag 1 Awards verification
 
-- Node.js 22.16.0; simulated Miro Web SDK.
-- 89/89 tests passed after updating obsolete tests for the current fixed ten-slot manual-only behavior and current group protection message.
-- Removed unused root PNG copies, hidden historical award catalogue and its PNGs, and historical benchmarks/reports. The 21 current awards remain unchanged, with 16 unique source PNG files retained byte-for-byte.
-- Existing production card geometry, grouping, frame management, SDK call behavior, levels, reset/repair/layers and UI styling were not changed. Version cache keys were bumped consistently.
-- Repair logic for malformed or older-shaped cards is retained and tested; the app does not migrate OWG metadata or hidden awards.
-- Live Miro deployment, iframe/font rendering and team authorization are not verified.
+90/90 tests passed on Node.js 22.16.0 using the simulated Miro SDK.
+The award catalogue, gallery grouping and cache version changed. Core operations, geometry, level count, maximum 4 awards and SDK behavior were retained. Legacy award recognition, repair and reset tested. Existing board awards are not automatically replaced. This is an overlay update for V1.2; keep its style.css and original assets. Live Miro deployment is not verified.

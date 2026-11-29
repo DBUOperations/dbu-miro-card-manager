@@ -9,15 +9,13 @@ const makeAvatar=(b,x=1000,y=800)=>b.add('image',{title:'User Avatar',width:170,
 const meta=async img=>img.getMetadata(CARD);
 const shapes=async (b,img)=>Promise.all((await meta(img)).badgeIds.map(id=>b.getById(id)));
 
-test('21 distinct award entries: 1 board + 5 modules x4, duplicate labels stay separate',()=>{
-  assert.equal(AWARDS.length,21);
-  assert.equal(ALL_AWARDS.length,21);
+test('five active awards: board plus Tag 1, legacy IDs remain recognized',()=>{
+  assert.equal(AWARDS.length,5);
+  assert.equal(ALL_AWARDS.length,25);
   assert.equal(AWARDS.filter(a=>a.module==='board').length,1);
-  for(const m of ['02','03','04','05','06'])assert.equal(AWARDS.filter(a=>a.module===m).length,4);
-  assert.equal(new Set(AWARDS.map(a=>a.id)).size,21);
-  assert.equal(AWARDS.filter(a=>a.name==='IMPULSGEBER:IN').length,5);
-  assert.equal(AWARDS.filter(a=>a.name==='FAKTENCHECK').length,2);
-  assert.notEqual(AWARDS.find(a=>a.id==='m03-faktencheck').file,AWARDS.find(a=>a.id==='m05-faktencheck').file);
+  assert.equal(AWARDS.filter(a=>a.module==='tag-1').length,4);
+  assert.equal(new Set(ALL_AWARDS.map(a=>a.id)).size,25);
+  assert.deepEqual(AWARDS.map(a=>a.name),['READY PLAYER','IMPULS','KI-ENTDECKER:IN','PROMPT','FEEDBACK-PROFI']);
 });
 
 test('fixed 10 empty rounded rectangles, colors change without text',async()=>{
@@ -35,13 +33,13 @@ test('fixed 10 empty rounded rectangles, colors change without text',async()=>{
   assert.ok((await shapes(b,img)).every(s=>s.style.fillColor==='#214A6A'));
 });
 
-test('different module same-name awards remain distinct and remove independently',async()=>{
+test('different day awards remain distinct and remove independently',async()=>{
   const b=new MockBoard(),m=makeManager(b),img=makeAvatar(b);
   b.select([img]);await m.initializeSelected(10);
-  await m.changeAward('m03-faktencheck');await m.changeAward('m05-faktencheck');
-  assert.deepEqual((await meta(img)).awards.map(a=>a.id),['m03-faktencheck','m05-faktencheck']);
-  await m.changeAward('m03-faktencheck',true);
-  assert.deepEqual((await meta(img)).awards.map(a=>a.id),['m05-faktencheck']);
+  await m.changeAward('tag-1-prompt');await m.changeAward('tag-1-feedback-profi');
+  assert.deepEqual((await meta(img)).awards.map(a=>a.id),['tag-1-prompt','tag-1-feedback-profi']);
+  await m.changeAward('tag-1-prompt',true);
+  assert.deepEqual((await meta(img)).awards.map(a=>a.id),['tag-1-feedback-profi']);
 });
 
 test('prepared group in frame: color, add award, remove award, reset all keep frame owner',async()=>{
@@ -54,12 +52,12 @@ test('prepared group in frame: color, add award, remove award, reset all keep fr
   await m.setSelectedLevel(6);
   assert.equal((await b.getById(img.id)).parentId,f.id);
   assert.equal((await meta(img)).level,6);
-  await m.changeAward('m04-koenigskrone');
+  await m.changeAward('tag-1-ki-entdeckerin');
   assert.equal((await b.getById(img.id)).parentId,f.id);
   assert.equal((await meta(img)).awards.length,1);
   assert.equal(b.frameDetachCount,1);
   assert.equal(b.frameAttachCount,2);
-  await m.changeAward('m04-koenigskrone',true);
+  await m.changeAward('tag-1-ki-entdeckerin',true);
   assert.equal((await b.getById(img.id)).parentId,f.id);
   assert.equal((await meta(img)).awards.length,0);
   await m.resetSelected();
@@ -152,8 +150,8 @@ test('in-frame award reset leaves the ten colored fields and restores group into
   const b=new MockBoard(),m=makeManager(b),img=makeAvatar(b);
   b.select([img]);await m.initializeSelected(10);
   await m.setSelectedLevel(5);
-  await m.changeAward('m02-impulsgeber');
-  await m.changeAward('m03-impulsgeber');
+  await m.changeAward('tag-1-impuls');
+  await m.changeAward('tag-1-prompt');
   const frame=b.add('frame',{x:1000,y:800,width:1000,height:850});
   await frame.add(await b.getById((await b.getById(img.id)).groupId));
   b.select([await b.getById((await b.getById(img.id)).groupId)]);
@@ -219,4 +217,23 @@ test('Repair migrates previous badge spacing and award x-position inside frame w
   assert.equal(current.filter(x=>x.style.fillColor==='#FEF400').length,5);
   const icon=await b.getById(oldIconId);
   assert.ok(Math.abs(icon.x-(live.x+live.width*.37+5))<0.001);
+});
+
+test('legacy award stays recognized, levels remain usable, repair restores it, reset removes it',async()=>{
+  const b=new MockBoard(),m=makeManager(b),img=makeAvatar(b);
+  b.select([img]);await m.initializeSelected(10);await m.changeAward('tag-1-prompt');
+  const current=await meta(img), entry=current.awards[0], icon=await b.getById(entry.itemId);
+  const old=ALL_AWARDS.find(a=>a.id==='m03-faktencheck');
+  icon.title=`Award: ${old.name}`;
+  await icon.setMetadata('dbu_cm_award_v1',{cardId:img.id,id:old.id});
+  entry.id=old.id;await img.setMetadata(CARD,current);
+  b.select([await b.getById((await b.getById(img.id)).groupId)]);await m.setSelectedLevel(4);
+  assert.equal((await meta(img)).level,4);
+  assert.equal((await meta(img)).awards[0].id,old.id);
+  await assert.rejects(()=>m.changeAward(old.id),/Unbekannter Award/);
+  b.items.delete(entry.itemId);await m.checkAndRepairSelected();
+  const repaired=(await meta(img)).awards[0];assert.equal(repaired.id,old.id);
+  assert.notEqual(repaired.itemId,entry.itemId);
+  await m.resetSelectedAwards();assert.deepEqual((await meta(img)).awards,[]);
+  assert.equal((await meta(img)).level,4);
 });

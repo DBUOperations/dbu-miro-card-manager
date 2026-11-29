@@ -1,5 +1,5 @@
-import {makeManager} from './core.js?v=1.0.0-dbu.2';
-import {AWARDS,awardAssetUrl} from './awards.js?v=1.0.0-dbu.2';
+import {makeManager} from './core.js?v=1.0.0-dbu.3';
+import {AWARDS,awardAssetUrl} from './awards.js?v=1.0.0-dbu.3';
 
 const $=id=>document.getElementById(id);
 const board=window.miro?.board;
@@ -17,7 +17,7 @@ manager.setUsageHandler?.(usage=>{
 });
 // The panel must still render if a browser temporarily has an older core.js
 // in its cache. Warn instead of stopping execution before the award gallery.
-const coreCompatible=manager.version==='1.0.0-dbu.2';
+const coreCompatible=manager.version==='1.0.0-dbu.3';
 manager.setStatusHandler?.(message=>{
   if(busy)$('busy-text').textContent=message;
 });
@@ -96,8 +96,8 @@ function awardGallery() {
   list.replaceChildren();
   for(const [moduleName,label] of [
     ['board','VON TEILNEHMERBOARD'],
-    ['02','MODUL 02'], ['03','MODUL 03'], ['04','MODUL 04'],
-    ['05','MODUL 05'], ['06','MODUL 06'],
+    ...[...new Set(AWARDS.filter(a=>a.module!=='board').map(a=>a.module))]
+      .map(day=>[day,day.replace('tag-','TAG ')]),
   ]) {
     const section=document.createElement('section');
     section.className='award-module'+(moduleName==='board'?' award-board':'');
