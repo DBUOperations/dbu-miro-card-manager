@@ -1,4 +1,4 @@
-import {AWARDS, ALL_AWARDS, awardAssetUrl} from './awards.js?v=1.0.0-dbu.3';
+import {AWARDS, ALL_AWARDS, awardAssetUrl} from './awards.js?v=1.0.0-dbu.4';
 
 const CARD_KEY = 'dbu_cm_card_v1';
 const CIRCLE_KEY = 'dbu_cm_circle_v1';
@@ -1271,7 +1271,7 @@ export function makeManager(board) {
   }
 
   return {
-    version:'1.0.0-dbu.3',
+    version:'1.0.0-dbu.4',
     ...Object.fromEntries(Object.entries({selectionInfo,selectedCards,initializeSelected,repairSelected,
       resetSelected,layersSelected,checkAndRepairSelected,setSelectedLevel,resetSelectedLevels,
       changeAward,resetSelectedAwards,rearrangeSelectedAwards}).map(([name,fn])=>[name,command(fn)])),

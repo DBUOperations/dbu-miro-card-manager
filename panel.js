@@ -1,5 +1,5 @@
-import {makeManager} from './core.js?v=1.0.0-dbu.3';
-import {AWARDS,awardAssetUrl} from './awards.js?v=1.0.0-dbu.3';
+import {makeManager} from './core.js?v=1.0.0-dbu.4';
+import {AWARDS,awardAssetUrl} from './awards.js?v=1.0.0-dbu.4';
 
 const $=id=>document.getElementById(id);
 const board=window.miro?.board;
@@ -17,7 +17,7 @@ manager.setUsageHandler?.(usage=>{
 });
 // The panel must still render if a browser temporarily has an older core.js
 // in its cache. Warn instead of stopping execution before the award gallery.
-const coreCompatible=manager.version==='1.0.0-dbu.3';
+const coreCompatible=manager.version==='1.0.0-dbu.4';
 manager.setStatusHandler?.(message=>{
   if(busy)$('busy-text').textContent=message;
 });
