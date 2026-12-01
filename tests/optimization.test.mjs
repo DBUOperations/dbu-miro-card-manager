@@ -325,3 +325,36 @@ test('concurrent commands are rejected before any second-command SDK call',async
   assert.equal(calls(s,'board.getSelection').length,1);
   release();await first;assertLevels(s,s.images[0],4);
 });
+
+
+test('item ID containing 429 is not a rate-limit error',async()=>{
+  const s=await prepared(makeManager,{count:1});
+  const before=snapshot(s.raw);
+  s.failWith(e=>e.method==='group.getItems'?new Error('Can not retrieve item with id 3458764291234567890'):null);
+  await assert.rejects(()=>s.manager.setSelectedLevel(5),err=>{
+    assert.match(err.message,/Can not retrieve item with id/);
+    assert.doesNotMatch(err.message,/Miro API-Limit/);
+    return true;
+  });
+  assert.deepEqual(snapshot(s.raw),before);
+});
+
+test('non-limit write failure exposes original SDK cause and does not retry',async()=>{
+  const s=await prepared(makeManager,{count:1,level:1});
+  const failure=new Error('Cannot update locked item 3458764291234567890');
+  s.failWith(e=>e.method==='shape.sync'?failure:null);
+  await assert.rejects(()=>s.manager.setSelectedLevel(5),err=>{
+    assert.match(err.message,/Cannot update locked item/);
+    assert.doesNotMatch(err.message,/Miro API-Limit/);
+    assert.equal(err.cause,failure);
+    return true;
+  });
+  assert.equal(calls(s,'shape.sync').length,1);
+});
+
+for(const failure of [new Error('HTTP 429'),Object.assign(new Error('Quota'),{statusCode:'429'}),Object.assign(new Error('Quota'),{response:{status:429}})])test('explicit 429 still blocks: '+failure.message,async()=>{
+  const s=instrumentBoard();const manager=makeManager(s.board);
+  s.failWith(e=>e.method==='board.getSelection'?failure:null);
+  await assert.rejects(()=>manager.selectedCards(),err=>err.code==='MIRO_RATE_LIMIT'&&err.cause===failure);
+  assert.equal(calls(s,'board.getSelection').length,1);
+});

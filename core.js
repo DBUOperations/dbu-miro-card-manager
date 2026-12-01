@@ -1,4 +1,4 @@
-import {AWARDS, ALL_AWARDS, awardAssetUrl} from './awards.js?v=1.0.0-dbu.5';
+import {AWARDS, ALL_AWARDS, awardAssetUrl} from './awards.js?v=1.0.0-dbu.6';
 
 const CARD_KEY = 'dbu_cm_card_v1';
 const CIRCLE_KEY = 'dbu_cm_circle_v1';
@@ -19,8 +19,15 @@ export function makeManager(board) {
   let usageScope=false;
   let context=null;
   const usage={lastAction:0,sessionTotal:0,calls:0,failedCalls:0,failedCredits:0};
-  const isRateLimit=err=>err?.code==='MIRO_RATE_LIMIT' || err?.status===429 ||
-    err?.statusCode===429 || /rate.?limit|too many requests|credits? (?:per|limit|exceeded)|429/i.test(String(err?.message||err));
+  const isRateLimit=err=>{
+    if(err?.code==='MIRO_RATE_LIMIT' || err?.code==='tooManyRequests')return true;
+    if([err?.status,err?.statusCode,err?.response?.status].some(v=>v===429||v==='429'))return true;
+    const message=String(err?.message||err).trim();
+    // Do not match arbitrary item IDs containing the digits 429.
+    return /rate.?limit|too many requests|credits? (?:per|limit|exceeded)/i.test(message) ||
+      /^(?:error:\s*)?429(?:\s*[:.-]\s*|\s+|$)/i.test(message) ||
+      /\b(?:HTTP(?:\s+status)?|status(?:\s+code)?)\s*[:=]?\s*429\b/i.test(message);
+  };
   // The Miro SDK reports an ID removed by Cut/Paste as
   // "Can not retrieve item with id ...", not just "not found". Its
   // old metadata reference must never make the entire operation fail.
@@ -33,6 +40,7 @@ export function makeManager(board) {
     catch(err) {
       usage.failedCalls++;usage.failedCredits+=cost;
       if(!isRateLimit(err))throw err;
+      console.warn('DBU Card Manager: original Miro rate-limit error',err);
       const hourly=/hour|stunde/i.test(String(err.message||err));
       const error=new Error(`Miro API-Limit erreicht (${hourly?'Stunde':'Minute / Sitzung'}). Aktion gestoppt; kein automatischer Neuversuch. Bitte später manuell erneut versuchen. Bei unvollständigen Karten danach Repair verwenden.`,{cause:err});
       error.code='MIRO_RATE_LIMIT';
@@ -968,7 +976,7 @@ export function makeManager(board) {
           const live=await getById(prepared.image.id);
           if(live.groupId)groupIds.push(live.groupId);
         } catch(error) {
-          throw new Error(`Level ${requested}: ${updated} von ${cards.length} Karten aktualisiert, danach Fehler: ${error.message}`);
+          throw new Error(`Level ${requested}: ${updated} von ${cards.length} Karten aktualisiert, danach Fehler: ${error.message}`,{cause:error});
         }
         progress(i+1,cards.length);
       }
@@ -1271,7 +1279,7 @@ export function makeManager(board) {
   }
 
   return {
-    version:'1.0.0-dbu.5',
+    version:'1.0.0-dbu.6',
     ...Object.fromEntries(Object.entries({selectionInfo,selectedCards,initializeSelected,repairSelected,
       resetSelected,layersSelected,checkAndRepairSelected,setSelectedLevel,resetSelectedLevels,
       changeAward,resetSelectedAwards,rearrangeSelectedAwards}).map(([name,fn])=>[name,command(fn)])),

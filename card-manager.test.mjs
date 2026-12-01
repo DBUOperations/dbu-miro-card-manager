@@ -646,7 +646,7 @@ test('Full Reset leaves only the original SVG avatars and clears all Manager met
   for(const id of oldAwards)await assert.rejects(()=>board.getById(id),/not found/);
   const untouched=await images[2].getMetadata('dbu_cm_card_v1');
   assert.equal(untouched.count,10);
-  assert.equal(manager.version,'1.0.0-dbu.5');
+  assert.equal(manager.version,'1.0.0-dbu.6');
 });
 
 test('Full Reset refuses a group with unrelated objects before mutating anything',async()=>{
