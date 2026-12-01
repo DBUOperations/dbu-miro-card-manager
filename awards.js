@@ -10,6 +10,10 @@ export const AWARDS = [
   {id:'tag-2-tool-pilot', name:'TOOL PILOT', module:'tag-2', file:'tag-2-tool-pilot.png'},
   {id:'tag-2-projekt-starter', name:'PROJEKT STARTER', module:'tag-2', file:'tag-2-projekt-starter.png'},
   {id:'tag-2-feedback-profi', name:'FEEDBACK PROFI', module:'tag-2', file:'tag-2-feedback-profi.png'},
+  {id:'tag-3-art-explorer', name:'ART EXPLORER', module:'tag-3', file:'tag-3-art-explorer.png'},
+  {id:'tag-3-logo-legend', name:'LOGO LEGEND', module:'tag-3', file:'tag-3-logo-legend.png'},
+  {id:'tag-3-brand-builder', name:'BRAND BUILDER', module:'tag-3', file:'tag-3-brand-builder.png'},
+  {id:'tag-3-vibe-coder', name:'VIBE CODER', module:'tag-3', file:'tag-3-vibe-coder.png'},
 ];
 
 // Hidden legacy catalogue: only for recognizing/repairing already-awarded

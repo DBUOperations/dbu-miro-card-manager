@@ -26,7 +26,7 @@ function bootPanel(withNewCore) {
   const manager={
     selectionInfo:async()=>{sdkCalls.push('selectionInfo');return {cards:0,zones:0};},
     selectedCards:async()=>{sdkCalls.push('selectedCards');return [];},
-    ...(withNewCore?{version:'1.0.0-dbu.4',setSelectedLevel:async n=>{sdkCalls.push('setLevel:'+n);return {updated:1,total:1};},setStatusHandler:()=>{}}:{}),
+    ...(withNewCore?{version:'1.0.0-dbu.5',setSelectedLevel:async n=>{sdkCalls.push('setLevel:'+n);return {updated:1,total:1};},setStatusHandler:()=>{}}:{}),
   };
   const window={miro:{board},confirm:()=>true};
   const runtime=source.replace(/^import .*?;\s*$/gm,'');
@@ -46,10 +46,13 @@ test('manual-only panel boots without any Miro reads, subscriptions, or queries'
   assert.equal(nodes.get('level-preview').children.length,10);
   assert.equal(nodes.get('level-buttons').children.length,11);
   assert.equal(nodes.get('level-buttons').children[9].textContent,'10');
-  assert.equal(nodes.get('award-list').children.length,3);
+  assert.equal(nodes.get('award-list').children.length,4);
   assert.equal(nodes.get('award-list').children[1].children[0].textContent,'TAG 1');
   assert.equal(nodes.get('award-list').children[2].children[0].textContent,'TAG 2');
   assert.equal(nodes.get('award-list').children[2].children[1].children.length,4);
+  assert.equal(nodes.get('award-list').children[3].children[0].textContent,'TAG 3');
+  assert.equal(nodes.get('award-list').children[3].children[1].children.length,4);
+  assert.deepEqual(nodes.get('award-list').children[3].children[1].children.map(tile=>tile.children[1].textContent),['ART EXPLORER','LOGO LEGEND','BRAND BUILDER','VIBE CODER']);
 });
 
 test('no slider exists; direct Level buttons are the only Level commands',async()=>{
@@ -65,10 +68,13 @@ test('no slider exists; direct Level buttons are the only Level commands',async(
 test('stale core.js no longer causes an entirely blank card-manager panel',()=>{
   const {nodes,window}=bootPanel(false);
   assert.equal(window.__dbuPanelReady,true);
-  assert.equal(nodes.get('award-list').children.length,3);
+  assert.equal(nodes.get('award-list').children.length,4);
   assert.equal(nodes.get('award-list').children[1].children[0].textContent,'TAG 1');
   assert.equal(nodes.get('award-list').children[2].children[0].textContent,'TAG 2');
   assert.equal(nodes.get('award-list').children[2].children[1].children.length,4);
+  assert.equal(nodes.get('award-list').children[3].children[0].textContent,'TAG 3');
+  assert.equal(nodes.get('award-list').children[3].children[1].children.length,4);
+  assert.deepEqual(nodes.get('award-list').children[3].children[1].children.map(tile=>tile.children[1].textContent),['ART EXPLORER','LOGO LEGEND','BRAND BUILDER','VIBE CODER']);
   assert.match(nodes.get('message').textContent,/alte App-Dateien/);
 });
 
@@ -76,11 +82,11 @@ test('HTML script and module imports use matching cache-busting versions',()=>{
   const panel=readFileSync(new URL('./panel.html',import.meta.url),'utf8');
   const index=readFileSync(new URL('./index.html',import.meta.url),'utf8');
   const headless=readFileSync(new URL('./headless.js',import.meta.url),'utf8');
-  assert.match(source,/core\.js\?v=1\.0\.0-dbu\.4/);
-  assert.match(headless,/panel\.html\?v=1\.4-awards/);
-  assert.match(panel,/panel\.js\?v=1\.0\.0-dbu\.4/);
-  assert.match(panel,/style\.css\?v=1\.4-awards/);
-  assert.match(index,/headless\.js\?v=1\.4-awards/);
+  assert.match(source,/core\.js\?v=1\.0\.0-dbu\.5/);
+  assert.match(headless,/panel\.html\?v=1\.5-awards/);
+  assert.match(panel,/panel\.js\?v=1\.0\.0-dbu\.5/);
+  assert.match(panel,/style\.css\?v=1\.5-awards/);
+  assert.match(index,/headless\.js\?v=1\.5-awards/);
   assert.doesNotMatch(panel,/zone-level|assign-zone|manual-level|sync-levels|Auto Level/);
   assert.doesNotMatch(source,/assignSelectedZone|syncSelectedLevels|getConfig/);
   assert.doesNotMatch(source,/selection:update|items:update|setInterval\(/);
@@ -98,5 +104,5 @@ test('headless registers only the user-click handler, no reactions to guest card
   assert.equal(listeners.has('items:update'),false);
   await listeners.get('icon:click')();
   assert.equal(sdkCalls.length,1);
-  assert.equal(sdkCalls[0].url,'panel.html?v=1.4-awards');
+  assert.equal(sdkCalls[0].url,'panel.html?v=1.5-awards');
 });

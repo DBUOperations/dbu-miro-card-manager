@@ -269,7 +269,7 @@ test('Grid API, UI handler and button removed; all active award assets exist',()
   const manager=makeManager(instrumentBoard().board);
   assert.equal(manager.arrangeSelectedGrid,undefined);
   for(const file of ['core.js','panel.js','panel.html'])assert.doesNotMatch(readFileSync(new URL(`../${file}`,import.meta.url),'utf8'),/arrangeSelectedGrid|grid-cards|Grid anordnen/);
-  assert.equal(AWARDS.length,9);
+  assert.equal(AWARDS.length,13);
   for(const award of AWARDS)assert.ok(readFileSync(new URL(`../assets/awards/${award.file}`,import.meta.url)).length>0);
 });
 

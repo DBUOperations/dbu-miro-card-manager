@@ -9,14 +9,15 @@ const makeAvatar=(b,x=1000,y=800)=>b.add('image',{title:'User Avatar',width:170,
 const meta=async img=>img.getMetadata(CARD);
 const shapes=async (b,img)=>Promise.all((await meta(img)).badgeIds.map(id=>b.getById(id)));
 
-test('nine active awards: board plus Tag 1 and Tag 2, legacy IDs remain recognized',()=>{
-  assert.equal(AWARDS.length,9);
-  assert.equal(ALL_AWARDS.length,29);
+test('thirteen active awards: board plus Tag 1, Tag 2 and Tag 3, legacy IDs remain recognized',()=>{
+  assert.equal(AWARDS.length,13);
+  assert.equal(ALL_AWARDS.length,33);
   assert.equal(AWARDS.filter(a=>a.module==='board').length,1);
   assert.equal(AWARDS.filter(a=>a.module==='tag-1').length,4);
   assert.equal(AWARDS.filter(a=>a.module==='tag-2').length,4);
-  assert.equal(new Set(ALL_AWARDS.map(a=>a.id)).size,29);
-  assert.deepEqual(AWARDS.map(a=>a.name),['READY PLAYER','IMPULS','KI-ENTDECKER:IN','PROMPT','FEEDBACK-PROFI','FUTURE SCOUT','TOOL PILOT','PROJEKT STARTER','FEEDBACK PROFI']);
+  assert.equal(AWARDS.filter(a=>a.module==='tag-3').length,4);
+  assert.equal(new Set(ALL_AWARDS.map(a=>a.id)).size,33);
+  assert.deepEqual(AWARDS.map(a=>a.name),['READY PLAYER','IMPULS','KI-ENTDECKER:IN','PROMPT','FEEDBACK-PROFI','FUTURE SCOUT','TOOL PILOT','PROJEKT STARTER','FEEDBACK PROFI','ART EXPLORER','LOGO LEGEND','BRAND BUILDER','VIBE CODER']);
 });
 
 test('fixed 10 empty rounded rectangles, colors change without text',async()=>{
@@ -259,4 +260,27 @@ test('Tag 2 awards coexist with Tag 1, independently remove, repair, and preserv
   assert.notEqual(repaired.awards.find(a=>a.id==='tag-2-feedback-profi').itemId,current.awards[0].itemId);
   await m.changeAward('tag-2-feedback-profi',true);
   assert.equal((await meta(img)).awards.length,3);
+});
+
+
+test('Tag 3: all four awards work independently, mixed-day repair preserves previous awards and level',async()=>{
+  const b=new MockBoard(),m=makeManager(b),img=makeAvatar(b);
+  b.select([img]);await m.initializeSelected(10);await m.setSelectedLevel(8);
+  await m.changeAward('tag-1-prompt');await m.changeAward('tag-2-tool-pilot');
+  const ids=['tag-3-art-explorer','tag-3-logo-legend','tag-3-brand-builder','tag-3-vibe-coder'];
+  for(const id of ids){
+    assert.equal((await m.changeAward(id)).changed,1);
+    assert.equal((await m.changeAward(id)).changed,0);
+    assert.equal((await m.changeAward(id,true)).changed,1);
+  }
+  await m.changeAward(ids[0]);await m.changeAward(ids[1]);
+  assert.equal((await m.changeAward(ids[2])).skippedLimit,1);
+  const before=await meta(img);
+  b.items.delete(before.awards.find(a=>a.id===ids[0]).itemId);
+  b.select([await b.getById((await b.getById(img.id)).groupId)]);
+  await m.checkAndRepairSelected();
+  const after=await meta(img);
+  assert.equal(after.level,8);
+  assert.deepEqual(new Set(after.awards.map(a=>a.id)),new Set(['tag-1-prompt','tag-2-tool-pilot',ids[0],ids[1]]));
+  assert.notEqual(after.awards.find(a=>a.id===ids[0]).itemId,before.awards.find(a=>a.id===ids[0]).itemId);
 });
